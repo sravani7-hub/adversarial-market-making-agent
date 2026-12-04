@@ -40,6 +40,7 @@ class RiskManager:
     acknowledged_order_ids: set[str] = None
     daily_realized_pnl: Decimal = Decimal("0")
     peak_pnl: Decimal = Decimal("0")
+    halted: bool = False
 
     def __post_init__(self) -> None:
         if self.active_quotes is None:
@@ -63,7 +64,7 @@ class RiskManager:
 
         # 2. Loss limit check
         total_pnl = position.realized_pnl + position.unrealized_pnl
-        if total_pnl < -self.config.effective_max_loss:
+        if self.should_pull_all_quotes(position):
             return RiskDecision(
                 RiskCheckResult.REJECT,
                 f"loss_limit breached: PnL {total_pnl} < limit {-self.config.effective_max_loss}",
@@ -91,17 +92,19 @@ class RiskManager:
 
     def _projected_quantity(self, quote: Quote, position: Position) -> Decimal:
         """Calculate projected position after quote fill."""
+        reserved = sum(q.size for q in self.active_quotes.values() if q.is_active and q.side == quote.side and q.order_id != quote.order_id)
         if quote.side == Side.BUY:
-            return position.quantity + quote.size
-        return position.quantity - quote.size
+            return position.quantity + reserved + quote.size
+        return position.quantity - reserved - quote.size
 
     def _max_allowed_size_for_side(
         self, side: Side, position: Position, limit: int
     ) -> int:
         """Calculate max allowed quote size for a side."""
+        reserved = sum(q.size for q in self.active_quotes.values() if q.is_active and q.side == side)
         if side == Side.BUY:
-            return max(0, limit - int(position.quantity))
-        return max(0, limit + int(position.quantity))
+            return max(0, int(limit - position.quantity - reserved))
+        return max(0, int(limit + position.quantity - reserved))
 
     def on_order_ack(self, ack: OrderAck) -> None:
         """Process order acknowledgment."""
@@ -128,7 +131,11 @@ class RiskManager:
         self._update_position(fill, position)
 
         # Fully filled quotes are no longer active.
-        self.active_quotes.pop(fill.order_id, None)
+        quote = self.active_quotes.get(fill.order_id)
+        if quote is not None:
+            quote.size -= fill.size
+            if quote.size <= 0:
+                self.active_quotes.pop(fill.order_id, None)
 
         # Update daily PnL tracking
         self.daily_realized_pnl = position.realized_pnl
@@ -184,7 +191,7 @@ class RiskManager:
         stale = []
         max_age_ns = self.config.market_making.max_quote_age_ms * 1_000_000
         for oid, quote in self.active_quotes.items():
-            if quote.is_active and (now_ns - quote.timestamp) > max_age_ns:
+            if quote.is_active and (now_ns - quote.timestamp) >= max_age_ns:
                 stale.append(oid)
         return stale
 
@@ -212,21 +219,13 @@ class RiskManager:
 
     def should_pull_all_quotes(self, position: Position) -> bool:
         """Determine if all quotes should be pulled."""
-        # Loss limit breached
         total_pnl = position.realized_pnl + position.unrealized_pnl
-        if total_pnl < -self.config.effective_max_loss:
-            return True
-
-        # Position limit breached
-        if abs(position.quantity) > self.config.effective_max_position:
-            return True
-
-        # Intraday drawdown limit
-        drawdown = self.peak_pnl - position.realized_pnl
-        if drawdown > self.config.risk.max_intraday_drawdown:
-            return True
-
-        return False
+        self.peak_pnl = max(self.peak_pnl, total_pnl)
+        if (total_pnl <= -self.config.effective_max_loss
+                or self.peak_pnl - total_pnl >= self.config.risk.max_intraday_drawdown
+                or abs(position.quantity) > self.config.effective_max_position):
+            self.halted = True
+        return self.halted
 
     def register_active_quote(self, quote: Quote) -> None:
         """Register a newly placed quote."""
@@ -244,5 +243,6 @@ class RiskManager:
         """Reset daily tracking (call at start of new day)."""
         self.daily_realized_pnl = Decimal("0")
         self.peak_pnl = Decimal("0")
+        self.halted = False
         self.filled_trade_ids.clear()
         self.acknowledged_order_ids.clear()
