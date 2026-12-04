@@ -43,7 +43,7 @@ The repository test suite was run locally with:
 python -m pytest -q
 ```
 
-Verification run 18 passed the automated suite, dependency checks, timed Docker execution and both benchmark jobs. The subsequent configuration change requires a fresh CI run.
+Verification run 18 passed the automated suite, dependency checks, timed Docker execution and both benchmark jobs. Verification run 26 also passed all stages with the selected configuration.
 
 ## 6. Reproduction and deployment
 
@@ -52,6 +52,8 @@ Run `docker build -t amm . && docker run --rm amm` from the repository root. Run
 ## 7. Quantitative evaluation
 
 The local price-sensitive opponent benchmark compares noise, momentum and informed flow. Across 15 held-out synthetic scenarios per configuration, the original 5 bps / 1000-unit strategy averaged -$1106.67; the development-selected 15 bps / 100-unit strategy averaged -$186.53, with worst PnL -$586.68 and maximum observed drawdown $641.90. Neither reported invariant violations. The latter is now the conservative default, not a profitable strategy. Evidence: GitHub Actions run 47292618659. Official live evaluation remains unavailable.
+
+Fresh-seed validation (GitHub Actions run 47293333261): 25 scenarios per configuration. Baseline mean PnL -$1233.85, selected mean -$352.51; worst PnL -$3208.53 and -$1702.48; maximum drawdown $3248.50 and $1817.89; profitable runs 0/25 and 9/25; fills 10389 and 2984. Both reported zero invariant violations. Average profitability remains negative. These are synthetic scenarios, not official tournament results.
 
 ## 8. Trade-offs and limitations
 
