@@ -1,0 +1,57 @@
+# Adversarial Market-Making Agent Configuration
+# All parameters are strictly typed and validated at startup
+
+# Market Making Parameters
+market_making:
+  base_spread_bps: 5                    # Base spread in basis points (0.05%)
+  max_spread_multiplier: 10.0           # Maximum spread multiplier under stress
+  target_position: 1000                 # Target inventory position (contracts)
+  max_position: 5000                    # Hard position limit (contracts)
+  min_quote_size: 10                    # Minimum quote size
+  max_quote_size: 1000                  # Maximum quote size
+  quote_refresh_ms: 100                 # Quote refresh interval (milliseconds)
+  max_quote_age_ms: 1000                # Maximum quote age before auto-cancel
+
+# Risk Limits
+risk:
+  max_daily_loss: 10000.0               # Maximum daily loss (USD)
+  max_intraday_drawdown: 5000.0         # Maximum intraday drawdown (USD)
+  position_limit_buffer: 0.9            # Buffer factor (0.9 = 90% of max_position)
+  loss_limit_buffer: 0.9                # Buffer factor for loss limits
+
+# Fair Value Estimation
+fair_value:
+  ewma_alpha: 0.1                       # EWMA smoothing factor for mid price
+  ewma_spread_alpha: 0.15               # EWMA smoothing factor for spread
+  ofi_window: 100                       # Order flow imbalance lookback window
+  vpin_window: 50                       # VPIN calculation window (volume buckets)
+  kappa: 0.5                            # Inventory skew strength
+  alpha_inventory: 0.3                  # Weight for inventory skew in FV
+  beta_ofi: 0.2                         # Weight for order flow imbalance in FV
+  gamma_momentum: 0.1                   # Weight for momentum in FV
+
+# Adverse Selection Protection
+adverse_selection:
+  vpin_threshold: 0.7                   # VPIN threshold for widening spreads
+  vpin_widen_multiplier: 2.0            # Spread multiplier when VPIN exceeded
+  asymmetry_window: 20                  # Fill asymmetry lookback window
+  asymmetry_threshold: 0.6              # Asymmetry threshold for quote skewing
+  max_toxic_fills: 5                    # Max toxic fills before pulling quotes
+  toxic_cooldown_ms: 5000               # Cooldown after pulling quotes (ms)
+
+# Exchange Simulation
+exchange:
+  tick_size: 0.01                       # Minimum price increment
+  lot_size: 1                           # Minimum quantity increment
+  base_latency_us: 100                  # Base exchange latency (microseconds)
+  latency_jitter_us: 50                 # Latency jitter (microseconds)
+  fill_probability: 0.3                 # Probability of fill per quote refresh
+  adverse_selection_probability: 0.1    # Probability of informed trader hitting quote
+
+# Agent Settings
+agent:
+  symbol: "ASSET-USD"                    # Trading symbol
+  seed: 42                              # Random seed for reproducibility
+  run_duration_seconds: 60              # Simulation duration
+  log_level: "INFO"                     # Logging level
+  output_dir: "./output"                # Output directory for metrics
