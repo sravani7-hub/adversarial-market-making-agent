@@ -2,15 +2,15 @@
 
 A Python simulation of a two-sided market-making agent with fair-value estimation, inventory-aware quoting, adverse-selection signals, risk controls, and a simulated exchange.
 
-## Project source
+## Project package
 
-The complete source tree, tests, configuration, and documentation are included in [`adversarial-market-making-agent.zip`](./adversarial-market-making-agent.zip). Download the archive and extract it to work with the project files.
+The complete source tree, tests, configuration, and documentation are available in the project archive attached with the project handoff. Extract the archive to work with the project files.
 
 ## Verification
 
 The included test suite was run locally: **96 tests passed**. A one-second CLI smoke test also completed successfully. These checks validate the included tests and basic runtime path; no production trading or profitability claims are made.
 
-## Run after extraction
+## Run after extracting the project package
 
 ```bash
 pip install -e ".[dev]"
