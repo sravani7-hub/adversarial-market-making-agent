@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 import argparse
 import logging
 import sys
@@ -78,8 +79,13 @@ def run_simulation(config: AgentConfig) -> dict:
         # 2. Update fair value
         market_state = fair_value_estimator.update(snapshot, trades)
 
+        position.unrealized_pnl = (market_state.mid_price - position.avg_entry_price) * position.quantity
+        execution_engine.cancel_orders(risk_manager.check_quote_freshness(current_ns), current_ns)
+        if risk_manager.should_pull_all_quotes(position):
+            execution_engine.cancel_orders([q.order_id for q in risk_manager.get_active_quotes()], current_ns)
+
         # 3. Refresh quotes if needed
-        if execution_engine.should_refresh_quotes(current_ns):
+        if not adverse_guard.in_cooldown and execution_engine.should_refresh_quotes(current_ns):
             orders = execution_engine.refresh_quotes(market_state, current_ns)
             if orders:
                 acks = execution_engine.submit_orders(orders)
@@ -88,15 +94,23 @@ def run_simulation(config: AgentConfig) -> dict:
         # 4. Simulate adverse selection fills on our quotes
         active_quotes = risk_manager.get_active_quotes()
         for quote in active_quotes:
+            if risk_manager.should_pull_all_quotes(position):
+                break
             adv_fill = exchange.simulate_adverse_fill(
                 quote.side, quote.price, quote.size, current_ns
             )
             if adv_fill:
+                adv_fill = replace(adv_fill, order_id=quote.order_id, client_order_id=quote.client_order_id, symbol=config.agent.symbol)
                 execution_engine.process_fill(adv_fill)
+                # Cancel residual exchange quantity to keep the two ledgers aligned.
+                execution_engine.cancel_orders([quote.order_id], current_ns)
+                position.unrealized_pnl = (market_state.mid_price - position.avg_entry_price) * position.quantity
+                decision = adverse_guard.on_fill(adv_fill.side, adv_fill.price, market_state)
+                quote_engine.apply_guard_decision(decision)
                 fill_count += 1
 
         # 5. Update adverse selection guard cooldown
-        elapsed_ms = (current_ns - start_time_ns) // 1_000_000
+        elapsed_ms = tick_interval_ns // 1_000_000
         adverse_guard.update_cooldown(elapsed_ms)
 
         # 6. Update position unrealized PnL
@@ -105,6 +119,10 @@ def run_simulation(config: AgentConfig) -> dict:
                 position.unrealized_pnl = (market_state.mid_price - position.avg_entry_price) * position.quantity
             else:
                 position.unrealized_pnl = (position.avg_entry_price - market_state.mid_price) * -position.quantity
+
+        position.unrealized_pnl = (market_state.mid_price - position.avg_entry_price) * position.quantity
+        if risk_manager.should_pull_all_quotes(position) or adverse_guard.in_cooldown:
+            execution_engine.cancel_orders([q.order_id for q in risk_manager.get_active_quotes()], current_ns)
 
         # Progress logging
         tick_count += 1
@@ -142,6 +160,8 @@ def run_simulation(config: AgentConfig) -> dict:
     else:
         logger.info("All invariants satisfied ✓")
 
+    final_metrics["invariant_violations"] = violations
+    final_metrics["risk_halted"] = risk_manager.halted
     return final_metrics
 
 
@@ -185,7 +205,7 @@ def main() -> int:
         print(f"Spread Mult:      {metrics['spread_multiplier']:.2f}x")
         print("=" * 60)
 
-        return 0
+        return 1 if metrics["invariant_violations"] else 0
 
     except Exception as e:
         logger.exception("Simulation failed")
