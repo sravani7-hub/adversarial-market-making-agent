@@ -117,6 +117,9 @@ This is a simulation and educational project, not a production trading system. I
 
 ## Local opponent evaluation
 
-Run `python -m benchmarks.run_tournament` from the repository root after installing dependencies. This separate synthetic evaluation uses price-sensitive noise, momentum and informed flow, with the next latent price visible only to the informed opponent. It reports PnL, drawdown, fills and invariant checks on development and held-out seeds. The original random-fill benchmark is retained for comparison, not as evidence of live profitability. The default now uses the development-selected 15 bps spread and 100-unit maximum quote size. Run 18 showed reduced losses, not positive average profitability; see docs/ARCHITECTURE.md. Fresh CI validation is required. This is not an official tournament integration.
+Run `python -m benchmarks.run_tournament` from the repository root after installing dependencies. This separate synthetic evaluation uses price-sensitive noise, momentum and informed flow, with the next latent price visible only to the informed opponent. It reports PnL, drawdown, fills and invariant checks on development and held-out seeds. The original random-fill benchmark is retained for comparison, not as evidence of live profitability. The default now uses the development-selected 15 bps spread and 100-unit maximum quote size. Run 18 showed reduced losses, not positive average profitability; see docs/ARCHITECTURE.md. CI run 26 passed all stages. This is not an official tournament integration.
 
 Fresh-seed validation: `python -m benchmarks.validate_final`. This compares the configured default with the original baseline on five additional seeds and five toxicity levels. Results are uploaded by CI.
+
+
+Fresh-seed validation (GitHub Actions run 47293333261): 25 scenarios per configuration. Baseline mean PnL -$1233.85, selected mean -$352.51; worst PnL -$3208.53 and -$1702.48; maximum drawdown $3248.50 and $1817.89; profitable runs 0/25 and 9/25; fills 10389 and 2984. Both reported zero invariant violations. Average profitability remains negative. These are synthetic scenarios, not official tournament results.
