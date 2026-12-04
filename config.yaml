@@ -3,12 +3,12 @@
 
 # Market Making Parameters
 market_making:
-  base_spread_bps: 5                    # Base spread in basis points (0.05%)
+  base_spread_bps: 15                   # Development-selected spread (0.15%)
   max_spread_multiplier: 10.0           # Maximum spread multiplier under stress
   target_position: 1000                 # Target inventory position (contracts)
   max_position: 5000                    # Hard position limit (contracts)
   min_quote_size: 10                    # Minimum quote size
-  max_quote_size: 1000                  # Maximum quote size
+  max_quote_size: 100                   # Development-selected maximum quote size
   quote_refresh_ms: 100                 # Quote refresh interval (milliseconds)
   max_quote_age_ms: 1000                # Maximum quote age before auto-cancel
 
