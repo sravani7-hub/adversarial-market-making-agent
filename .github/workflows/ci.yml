@@ -1,0 +1,19 @@
+name: Verification
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.lock
+      - run: python -m pip install -e ".[dev]" -c requirements.lock
+      - run: python -m pip check
+      - run: python -m pytest -q
+      - name: Timed container build and run
+        run: timeout 180s bash -c 'docker build -t amm . && docker run --rm amm'
