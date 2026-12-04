@@ -29,7 +29,8 @@ adversarial-market-making-agent/
 ├── requirements.lock
 ├── benchmarks/
 │   ├── run_benchmark.py
-│   └── run_tournament.py
+│   ├── run_tournament.py
+│   └── validate_final.py
 ├── docs/
 │   ├── ARCHITECTURE.md
 │   └── Adversarial_Market_Making_Agent_Documentation.docx
@@ -117,3 +118,5 @@ This is a simulation and educational project, not a production trading system. I
 ## Local opponent evaluation
 
 Run `python -m benchmarks.run_tournament` from the repository root after installing dependencies. This separate synthetic evaluation uses price-sensitive noise, momentum and informed flow, with the next latent price visible only to the informed opponent. It reports PnL, drawdown, fills and invariant checks on development and held-out seeds. The original random-fill benchmark is retained for comparison, not as evidence of live profitability. The default now uses the development-selected 15 bps spread and 100-unit maximum quote size. Run 18 showed reduced losses, not positive average profitability; see docs/ARCHITECTURE.md. Fresh CI validation is required. This is not an official tournament integration.
+
+Fresh-seed validation: `python -m benchmarks.validate_final`. This compares the configured default with the original baseline on five additional seeds and five toxicity levels. Results are uploaded by CI.
