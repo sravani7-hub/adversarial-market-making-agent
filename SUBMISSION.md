@@ -31,7 +31,7 @@ The main processing flow is:
 
 ## 4. Risk controls and edge cases
 
-The configured defaults include a 5,000-unit maximum position with a 90% effective buffer and a daily-loss limit of 10,000 with a 90% effective buffer. The risk manager checks projected position before quote placement, detects duplicate fill IDs, and exposes invariant checks for position, loss, and active client-order IDs. Stale quotes are identified during refresh and sent through the cancellation path.
+The configured defaults include a 5,000-unit maximum position with a 90% effective buffer and a daily-loss limit of 10,000 with a 90% effective buffer. The risk manager checks projected position before quote placement, detects duplicate fill IDs, and exposes invariant checks for position, loss, and active client-order IDs. Outstanding exposure is reserved, partial fills reduce reservations, stale quotes expire, and total-PnL drawdown triggers a latched halt. Price gaps can still exceed loss thresholds.
 
 The tests cover position updates and flips, loss/position checks, stale quotes, quote crossing prevention, VPIN bucket carryover, adverse-fill tracking, deterministic seeds, and end-to-end simulation behavior.
 
@@ -43,7 +43,7 @@ The repository test suite was run locally with:
 python -m pytest -q
 ```
 
-**Result: 96 passed.** A one-second command-line smoke test also completed successfully. These results verify the included tests and basic runtime path only. A formal performance benchmark, live-exchange validation, and profitability study have not been performed and are not claimed here.
+Verification run 18 passed the automated suite, dependency checks, timed Docker execution and both benchmark jobs. The subsequent configuration change requires a fresh CI run.
 
 ## 6. Reproduction and deployment
 
@@ -51,7 +51,7 @@ Run `docker build -t amm . && docker run --rm amm` from the repository root. Run
 
 ## 7. Quantitative evaluation
 
-The simulator exposes realized and unrealized PnL, position, fill count, VPIN and spread multiplier. Compare these across held-out seeds and adverse-flow probabilities, including stressed scenarios. Report invariant violations and negative outcomes rather than excluding them. No independent opposing-agent or out-of-sample dataset results are available.
+The local price-sensitive opponent benchmark compares noise, momentum and informed flow. Across 15 held-out synthetic scenarios per configuration, the original 5 bps / 1000-unit strategy averaged -$1106.67; the development-selected 15 bps / 100-unit strategy averaged -$186.53, with worst PnL -$586.68 and maximum observed drawdown $641.90. Neither reported invariant violations. The latter is now the conservative default, not a profitable strategy. Evidence: GitHub Actions run 47292618659. Official live evaluation remains unavailable.
 
 ## 8. Trade-offs and limitations
 
