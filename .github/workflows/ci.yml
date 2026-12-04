@@ -17,3 +17,9 @@ jobs:
       - run: python -m pytest -q
       - name: Timed container build and run
         run: timeout 180s bash -c 'docker build -t amm . && docker run --rm amm'
+      - name: Run quantitative benchmark
+        run: python -m benchmarks.run_benchmark > benchmark-results.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-results
+          path: benchmark-results.json
