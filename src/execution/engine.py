@@ -55,7 +55,10 @@ class ExecutionEngine:
         orders_to_send = []
 
         # 1. Cancel stale quotes
-        stale_order_ids = self.risk_manager.check_quote_freshness(now_ns)
+        stale_order_ids = [q.order_id for q in self.risk_manager.get_active_quotes()]
+        # Cancel old quotes synchronously before reserving replacement exposure.
+        self.cancel_orders(stale_order_ids, now_ns)
+        stale_order_ids = []
         for oid in stale_order_ids:
             cancel_order = Order(
                 order_id=oid,
@@ -136,6 +139,8 @@ class ExecutionEngine:
     def process_ack(self, ack: OrderAck) -> None:
         """Process order acknowledgment."""
         self.risk_manager.on_order_ack(ack)
+        if ack.status == OrderStatus.REJECTED:
+            self.risk_manager.unregister_quote(ack.order_id)
 
         # Remove from pending
         self.pending_orders.pop(ack.client_order_id, None)
@@ -165,6 +170,9 @@ class ExecutionEngine:
             if order.size == 0:
                 cancel_ack = self.exchange.cancel_order(order.order_id, order.timestamp)
                 self.process_cancel_ack(cancel_ack)
+                continue
+            if self.risk_manager.should_pull_all_quotes(self.position):
+                self.risk_manager.unregister_quote(order.order_id)
                 continue
             self.pending_orders[order.client_order_id] = order
             ack = self.exchange.submit_order(order)
