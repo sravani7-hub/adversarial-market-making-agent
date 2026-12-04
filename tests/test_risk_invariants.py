@@ -100,11 +100,16 @@ class TestLossLimits:
     """Tests for loss limit enforcement."""
 
     def test_allow_within_loss_limit(self, risk_manager, position, sample_quote):
-        position.realized_pnl = Decimal("-5000")
+        position.realized_pnl = Decimal("-4999")
         position.unrealized_pnl = Decimal("0")
-        # Total = -5000 > -9000 (effective limit)
+        # Below both the 5000 drawdown and 9000 effective loss thresholds
         result = risk_manager.can_place_quote(sample_quote, position)
         assert result.result == RiskCheckResult.ALLOW
+
+    def test_reject_at_drawdown_boundary(self, risk_manager, position, sample_quote):
+        position.unrealized_pnl = Decimal("-5000")
+        assert risk_manager.can_place_quote(sample_quote, position).result == RiskCheckResult.REJECT
+        assert risk_manager.halted
 
     def test_reject_exceeds_loss_limit(self, risk_manager, position, sample_quote):
         position.realized_pnl = Decimal("-9500")
