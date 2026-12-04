@@ -5,7 +5,6 @@ from __future__ import annotations
 import argparse
 import logging
 import sys
-import time
 from decimal import Decimal
 from pathlib import Path
 
@@ -34,6 +33,7 @@ def run_simulation(config: AgentConfig) -> dict:
     logger = logging.getLogger("market_making_agent")
 
     # Initialize components
+    config.exchange.seed = config.agent.seed
     exchange = SimulatedExchange(config.exchange)
     market_feed = MarketDataFeed(
         symbol=config.agent.symbol,
@@ -60,7 +60,7 @@ def run_simulation(config: AgentConfig) -> dict:
     )
 
     # Simulation loop
-    start_time_ns = time.time_ns()
+    start_time_ns = 1_000_000_000_000  # Logical simulation clock for reproducibility
     run_duration_ns = config.agent.run_duration_seconds * 1_000_000_000
     current_ns = start_time_ns
     tick_interval_ns = 100_000_000  # 100ms per tick
