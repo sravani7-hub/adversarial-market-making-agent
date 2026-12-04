@@ -74,8 +74,16 @@ class OrderBook:
         del self.order_index[order_id]
         return True
 
+    def expire(self, timestamp: int, ttl_ns: int = 1_000_000_000) -> None:
+        for book in (self.bids, self.asks):
+            for orders in list(book.values()):
+                for order in orders[:]:
+                    if timestamp - order.timestamp >= ttl_ns:
+                        self.cancel(order.order_id)
+
     def match(self, order: Order) -> list[Fill]:
         """Match incoming order against book. Returns list of fills."""
+        self.expire(order.timestamp)
         fills = []
         remaining = order.size
 
@@ -363,14 +371,8 @@ class SimulatedExchange:
         if self._adverse_selection_rng.random() >= self.config.adverse_selection_probability:
             return None
 
-        # Informed trader hits our quote with a market order
-        if quote_side == Side.BUY:
-            # We're bidding - informed seller hits our bid
-            fill_side = Side.SELL
-        else:
-            # We're asking - informed buyer lifts our ask
-            fill_side = Side.BUY
-
+        # Report the maker side, not the aggressor side.
+        fill_side = quote_side
         self.trade_counter += 1
         return Fill(
             fill_id=f"ADV_FILL_{self.trade_counter}",
