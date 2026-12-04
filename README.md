@@ -52,6 +52,7 @@ adversarial-market-making-agent/
     ├── test_integration.py
     ├── test_quote_engine.py
     ├── test_risk_invariants.py
+    ├── test_stress.py
     └── test_vpin.py
 ```
 
@@ -93,7 +94,7 @@ All strategy, risk, adverse-selection, exchange, and agent parameters are define
 
 ## Verification
 
-The checked-in test suite contains **96 tests**. The latest local verification completed with **96 passed**. A one-second CLI smoke test also completed successfully with seed `42`. These are functional checks, not claims of production trading performance or a formal latency benchmark.
+The original test suite completed locally with **96 passed** before the risk-control changes. Additional stress regressions cover outstanding exposure, expiry, latched loss halt and repeated simulations; see GitHub Actions for current results. A one-second CLI smoke test also completed successfully with seed `42`. These are functional checks, not claims of production trading performance or a formal latency benchmark.
 
 ## Limitations
 
