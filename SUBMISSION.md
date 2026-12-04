@@ -45,6 +45,14 @@ python -m pytest -q
 
 **Result: 96 passed.** A one-second command-line smoke test also completed successfully. These results verify the included tests and basic runtime path only. A formal performance benchmark, live-exchange validation, and profitability study have not been performed and are not claimed here.
 
-## 6. Trade-offs and limitations
+## 6. Reproduction and deployment
+
+Run `docker build -t amm . && docker run --rm amm` from the repository root. Runtime dependencies are pinned in requirements.lock and direct dependencies in pyproject.toml. CI checks the test suite and container execution. The three-minute target requires a measured build and run on the evaluation host.
+
+## 7. Quantitative evaluation
+
+The simulator exposes realized and unrealized PnL, position, fill count, VPIN and spread multiplier. Compare these across held-out seeds and adverse-flow probabilities, including stressed scenarios. Report invariant violations and negative outcomes rather than excluding them. No independent opposing-agent or out-of-sample dataset results are available.
+
+## 8. Trade-offs and limitations
 
 The implementation favors a readable, single-process Python architecture and deterministic simulation over production-grade latency. The order book, market feed, and fill model are simplified; real deployment would require exchange connectivity, persistence, observability, robust recovery, market-impact modeling, and independent risk validation. The project is for simulation and educational use, not live trading advice or a guarantee of returns.
