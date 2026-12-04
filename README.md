@@ -14,24 +14,45 @@ A Python simulation of a two-sided market-making agent. It estimates fair value 
 ## Repository layout
 
 ```text
-project/
+adversarial-market-making-agent/
+├── .dockerignore
+├── .gitignore
+├── .github/
+│   └── workflows/
+│       └── ci.yml
 ├── README.md
 ├── SUBMISSION.md
 ├── Dockerfile
 ├── Makefile
 ├── config.yaml
 ├── pyproject.toml
+├── requirements.lock
 ├── docs/
-│   └── ARCHITECTURE.md
+│   ├── ARCHITECTURE.md
+│   └── Adversarial_Market_Making_Agent_Documentation.docx
 ├── src/
+│   ├── __init__.py
 │   ├── agent.py
 │   ├── config.py
+│   ├── execution/
+│   │   ├── engine.py
+│   │   └── exchange.py
 │   ├── market_data/
+│   │   ├── ingestion.py
+│   │   └── types.py
 │   ├── pricing/
-│   ├── strategy/
+│   │   └── fair_value.py
 │   ├── risk/
-│   └── execution/
+│   │   └── manager.py
+│   └── strategy/
+│       └── quote_engine.py
 └── tests/
+    ├── test_adverse_selection.py
+    ├── test_fair_value.py
+    ├── test_integration.py
+    ├── test_quote_engine.py
+    ├── test_risk_invariants.py
+    └── test_vpin.py
 ```
 
 ## Quick start
@@ -43,7 +64,8 @@ python -m venv .venv
 # Windows: .venv\Scripts\activate
 # macOS/Linux: source .venv/bin/activate
 python -m pip install --upgrade pip
-pip install -e ".[dev]"
+pip install -r requirements.lock
+pip install -e ".[dev]" -c requirements.lock
 ```
 
 Run a short simulation:
@@ -58,7 +80,7 @@ Run the complete test suite:
 python -m pytest -q
 ```
 
-Docker is also supported:
+Docker is also supported. The runtime dependencies are version-locked; the three-minute cold-build target must be measured on the evaluation host:
 
 ```bash
 docker build -t adversarial-market-making-agent .
