@@ -1,21 +1,84 @@
 # Adversarial Market-Making Agent
 
-A Python simulation of a two-sided market-making agent with fair-value estimation, inventory-aware quoting, adverse-selection signals, risk controls, and a simulated exchange.
+A Python simulation of a two-sided market-making agent. It estimates fair value from market microstructure signals, generates bid/ask quotes, manages inventory and order lifecycle, and applies risk controls against adverse selection and toxic order flow.
 
-## Project package
+## Features
 
-The complete source tree, tests, configuration, and documentation are available in the project archive attached with the project handoff. Extract the archive to work with the project files.
+- **Fair-value estimation:** EWMA mid-price and spread, order-flow imbalance, inventory skew, and short-term momentum.
+- **Quote generation:** configurable spread floor, inventory-aware quote skew, tick rounding, and bid/ask crossing prevention.
+- **Adverse-selection signals:** VPIN-style volume buckets and per-side fill-asymmetry tracking.
+- **Risk controls:** position and loss thresholds, stale-quote cancellation, duplicate-fill detection, and client-order-ID checks.
+- **Simulated exchange:** price-time-priority order book, configurable fill/adverse-flow probabilities, and seeded random generators.
+- **Reproducible tests:** unit, invariant, and end-to-end coverage.
+
+## Repository layout
+
+```text
+project/
+├── README.md
+├── SUBMISSION.md
+├── Dockerfile
+├── Makefile
+├── config.yaml
+├── pyproject.toml
+├── docs/
+│   └── ARCHITECTURE.md
+├── src/
+│   ├── agent.py
+│   ├── config.py
+│   ├── market_data/
+│   ├── pricing/
+│   ├── strategy/
+│   ├── risk/
+│   └── execution/
+└── tests/
+```
+
+## Quick start
+
+Python 3.11 or newer is required.
+
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -e ".[dev]"
+```
+
+Run a short simulation:
+
+```bash
+python -m src.agent --config config.yaml --duration 10 --seed 42 --log-level INFO
+```
+
+Run the complete test suite:
+
+```bash
+python -m pytest -q
+```
+
+Docker is also supported:
+
+```bash
+docker build -t adversarial-market-making-agent .
+docker run --rm adversarial-market-making-agent --duration 10 --seed 42
+```
+
+## Configuration
+
+All strategy, risk, adverse-selection, exchange, and agent parameters are defined in `config.yaml`. The configuration is loaded and validated through Pydantic models. Important defaults include a 5 bps minimum spread, a target position of 1,000, a maximum position of 5,000, and 90% position/loss buffers.
 
 ## Verification
 
-The included test suite was run locally: **96 tests passed**. A one-second CLI smoke test also completed successfully. These checks validate the included tests and basic runtime path; no production trading or profitability claims are made.
+The checked-in test suite contains **96 tests**. The latest local verification completed with **96 passed**. A one-second CLI smoke test also completed successfully with seed `42`. These are functional checks, not claims of production trading performance or a formal latency benchmark.
 
-## Run after extracting the project package
+## Limitations
 
-```bash
-pip install -e ".[dev]"
-python -m pytest -q
-python -m src.agent --config config.yaml --duration 10 --seed 42
-```
+This is a simulation and educational project, not a production trading system. It does not connect to a live exchange, guarantee profitability, or model all real-world market microstructure effects. Benchmark figures should be generated in the target environment before being used in a submission or performance claim.
 
-This is a simulation and educational project. It does not connect to a live exchange and does not guarantee profitability.
+## Documentation
+
+- [Architecture and design](docs/ARCHITECTURE.md)
+- [Technical submission](SUBMISSION.md)
+- [Detailed report](docs/Adversarial_Market_Making_Agent_Documentation.docx)
