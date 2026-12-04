@@ -56,3 +56,10 @@ The risk manager validates projected position and current PnL before quote place
 ## Reproducibility and scope
 
 Set the agent seed in `config.yaml` or pass `--seed` to the CLI. The simulation is single-process and intended for testing strategy mechanics. It is not connected to a live exchange and should not be treated as a production trading system.
+
+
+## Local opponent validation
+
+The separate tournament harness uses deterministic noise, momentum and informed flow with price-sensitive execution. The informed opponent sees the next latent synthetic price; the maker does not. Verification run 18 completed both benchmarks and the timed Docker check. On 15 held-out scenarios each, the original 5 bps / 1000-unit configuration averaged -$1106.67, while the development-selected 15 bps / 100-unit configuration averaged -$186.53. Worst outcomes were -$2031.68 and -$586.68 respectively; maximum observed drawdowns were $2032.16 and $641.90. Neither configuration reported invariant violations in these scenarios. Positive average profitability was not achieved. These are synthetic results, not official live tournament results. The default remains unchanged pending further development.
+
+Evidence: https://github.com/sravani7-hub/adversarial-market-making-agent/actions/runs/47292618659
