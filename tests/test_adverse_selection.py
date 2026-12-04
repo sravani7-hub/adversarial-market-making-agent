@@ -86,9 +86,9 @@ class TestAdverseSelectionSimulation:
         # Should get roughly 50 fills (50% probability)
         assert 30 < len(fills) < 70
 
-        # All fills should be SELL side (hitting our bid)
+        # Maker buys when an informed seller hits our bid
         for f in fills:
-            assert f.side == Side.SELL
+            assert f.side == Side.BUY
             assert f.price == Decimal("99.99")
             assert f.liquidity_flag == "M"
 
@@ -105,9 +105,9 @@ class TestAdverseSelectionSimulation:
 
         assert 30 < len(fills) < 70
 
-        # All fills should be BUY side (lifting our ask)
+        # Maker sells when an informed buyer lifts our ask
         for f in fills:
-            assert f.side == Side.BUY
+            assert f.side == Side.SELL
             assert f.price == Decimal("100.01")
 
 
