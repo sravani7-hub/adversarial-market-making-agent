@@ -29,3 +29,9 @@ jobs:
         with:
           name: tournament-results
           path: tournament-results.json
+      - name: Validate final configuration on fresh seeds
+        run: python -m benchmarks.validate_final > final-results.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: final-results
+          path: final-results.json
