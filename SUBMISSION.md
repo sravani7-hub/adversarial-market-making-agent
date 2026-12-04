@@ -1,7 +1,8 @@
 # Problem 3 – Adversarial Market-Making Agent
 
-**Candidate:** Add your name before final submission  
-**Institution / Roll Number:** Add your details before final submission  
+**Candidate:** Rodda Naga Sravani  
+**Institution:** VIT-AP University  
+**Roll Number:** 23bce9953  
 **Repository:** https://github.com/sravani7-hub/adversarial-market-making-agent
 
 ## 1. Problem definition
